@@ -84,6 +84,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const value = params.get(key);
     if (value && /^[a-z0-9_.-]{1,100}$/i.test(value)) page.searchParams.set(key, value);
   }
+  // The tag can read the browser URL directly. Keep the study route intact.
+  if (location.search !== page.search) {
+    history.replaceState(history.state, '', location.pathname + page.search + location.hash);
+  }
   const referrer = document.referrer ? new URL(document.referrer).origin : '';
 
   const measurementId = 'G-170YDEF5BH';
