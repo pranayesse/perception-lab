@@ -564,7 +564,8 @@ function point(e){active=true;px=clamp((e.clientX-X)/R,-1.65,1.65);py=clamp((e.c
 field.addEventListener('touchend',()=>{if(!quiet&&!paused&&(!ac||ac.state!=='running'))audio()},{passive:true})
 document.addEventListener("pointerdown",e=>{if(mode>=0&&!ac&&!quiet&&e.target!==$("sound")&&!e.target.closest("#sound"))audio()},{capture:true});
 function protectHold(event){
-  if(!event.target.closest('dialog,input,textarea,select,[contenteditable]'))event.preventDefault()
+  const target=event.target instanceof Element?event.target:event.target?.parentElement
+  if(!target?.closest('dialog,input,textarea,select,[contenteditable]'))event.preventDefault()
 }
 for(const type of ['contextmenu','selectstart','dragstart']){
   field.closest('main').addEventListener(type,protectHold)
