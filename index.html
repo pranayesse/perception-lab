@@ -72,6 +72,41 @@
   ]
 }
 </script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (location.origin !== 'https://perceptionlab.pranaymokida.xyz' ||
+      navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+
+  // Keep the study fragment and unrelated query parameters out of Analytics.
+  const page = new URL('/', location.origin);
+  const params = new URLSearchParams(location.search);
+  for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_id']) {
+    const value = params.get(key);
+    if (value && /^[a-z0-9_.-]{1,100}$/i.test(value)) page.searchParams.set(key, value);
+  }
+  const referrer = document.referrer ? new URL(document.referrer).origin : '';
+
+  const measurementId = 'G-170YDEF5BH';
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', measurementId, {
+    send_page_view: false,
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+    page_location: page.href,
+    page_referrer: referrer,
+    page_title: 'Perception Lab'
+  });
+  gtag('event', 'page_view');
+
+  const tag = document.createElement('script');
+  tag.async = true;
+  tag.referrerPolicy = 'no-referrer';
+  tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+  document.head.append(tag);
+}, {once: true});
+</script>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#06070e;color:#f7f6ff;font:15px/1.4 'Segoe UI',sans-serif;--accent:#99eefc}button{cursor:pointer;color:inherit;font:inherit;background:none;border:0;padding:0;transition:background .25s,color .25s}button:hover{color:var(--accent)}button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}canvas{width:100%;height:100%;position:absolute;inset:0;display:block;touch-action:none}main{position:fixed;inset:0;isolation:isolate;overflow:hidden}header,nav,#cue,#meter,#enter{position:absolute}header{top:0;left:0;width:100%;padding:clamp(18px,3vw,46px) 4vw;display:flex;align-items:center;justify-content:space-between;pointer-events:none}header button,header div{pointer-events:auto}#brand{font:normal 25px Georgia;letter-spacing:-1.2px;display:flex;align-items:center;gap:12px}svg{vertical-align:middle}#tools{display:flex;gap:9px}#tools button,dialog button{border:1px solid #ffffff33;border-radius:30px;background:#0d101acc;height:40px;min-width:40px;padding:0 12px;font-size:13px}#tools button:hover,dialog button:hover{background:#222537}#tools button[hidden]{display:none}#sound svg{margin-right:6px}
 #enter{left:50%;top:44%;transform:translate(-50%,-50%);border-radius:50%;width:clamp(90px,12vw,170px);aspect-ratio:1;font-size:13px;letter-spacing:.22em;text-transform:uppercase;text-shadow:0 2px 8px black}#enter:hover{background:radial-gradient(#83d4ff24,transparent 70%)}#cue{bottom:calc(14% + 32px);left:50%;width:96%;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 1px 8px #04050b}#title{font:normal clamp(26px,2.45vw,42px) Georgia;letter-spacing:-.03em}#desc{font-size:14px;color:#c4c6d6;margin-top:7px}#meter{top:6%;left:50%;transform:translateX(-50%);letter-spacing:.24em;color:#bcbccd;font-size:10px;text-transform:uppercase;pointer-events:none}
@@ -107,6 +142,7 @@ body:has(#dock[hidden]) #cue{bottom:7%} #actions{display:flex;justify-content:ce
 /* Long presses control the scene. Keep dialog text and sharing editable. */
 main,main :not(dialog,dialog *){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 dialog,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+#info .portfolio-credit{font-size:13px}#info .portfolio-credit a{color:inherit;text-underline-offset:.2em}
 </style><main>
 <canvas id="field" tabindex="0" aria-label="Interactive graphics. Use your pointer or the arrow keys and Space. Escape returns home."></canvas>
 <button id=enter aria-label="Enter guided journey" onclick="journey()">Enter</button>
@@ -116,7 +152,7 @@ dialog,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:
 <header><button id=brand onclick="selectMode(-1)" aria-label="Perception Lab home"><svg width="42" height="32" viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 16Q24 -10 46 16Q24 42 2 16Z"/><circle cx="24" cy="16" r="10"/><circle cx="24" cy="16" r="4" fill="currentColor"/></svg>Perception Lab</button>
 <div id=tools><button hidden id=feature onclick="feature()" aria-label="Mix, compare and invisible effort">Mix +</button><button id=sound onclick="mute()" aria-label="Sound"></button><button id=pause hidden aria-label="Pause" onclick="freeze(true)">Ⅱ</button><button id=full aria-label="Toggle fullscreen" onclick="fullscreen()">⛶</button><button id=about aria-label="Settings and information" onclick="settings()">?</button><button id=exit hidden aria-label="Exit to home" onclick="selectMode(-1)">×</button></div></header>
 <div id=veil hidden><button id=resume onclick="freeze(false)">▶ &nbsp; Resume</button></div>
-<dialog id=info><h2>Perception Lab</h2><p>Thirty abstract interpretations of experiences people sometimes describe. Each uses a different relationship between your movements, light and sound. Everyone’s experience varies.</p><p>Some patterns close in or follow you. Pause at any time, or press Escape to return home. Sound starts on interaction.</p><label><input id=calm type=checkbox> Reduce motion and intensity</label><label>Volume &nbsp; <input type=range id=volume min=0 max=100 value=35></label><p>Use a finger, mouse, or arrow keys. Space holds or releases. Use [ and ] to change perspectives. Scroll the bottom row to see all 30.</p><button onclick="info.close()">Close</button></dialog>
+<dialog id=info><h2>Perception Lab</h2><p>Thirty abstract interpretations of experiences people sometimes describe. Each uses a different relationship between your movements, light and sound. Everyone’s experience varies.</p><p>Some patterns close in or follow you. Pause at any time, or press Escape to return home. Sound starts on interaction.</p><label><input id=calm type=checkbox> Reduce motion and intensity</label><label>Volume &nbsp; <input type=range id=volume min=0 max=100 value=35></label><p>Use a finger, mouse, or arrow keys. Space holds or releases. Use [ and ] to change perspectives. Scroll the bottom row to see all 30.</p><p class="portfolio-credit">Created by <a href="https://pranaymokida.xyz/?utm_source=perception-lab&amp;utm_medium=website&amp;utm_campaign=portfolio-credit" rel="noreferrer">Pranay Mokida</a>.</p><button onclick="info.close()">Close</button></dialog>
 <div id=compare hidden><span>Quiet</span><input id=range aria-label="Effect intensity" type=range min=0 max=100 value=100 oninput="intensity=this.value/100;level()"><span>Full</span><button aria-label="Close slider" onclick="this.parentElement.hidden=true">×</button></div>
 <dialog id=panel><button id=closePanel aria-label="Close" onclick="closePanel()">×</button><div id=content></div></dialog></main>
 <script>
